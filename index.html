@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #login-container button {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px 0;
+        font-size: 18px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      #login-container button:hover {
+        background-color: #0056b3;
+      }
+
+      #result {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      #timer {
+        font-size: 20px;
+        color: red;
+        font-weight: bold;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 900;
+        color: #000000;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        color: #333333;
+      }
+
+      #next-button {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 10px 20px;
+        font-weight: 900;
+      }
+
+      .correct-answer {
+        color: green;
+        font-weight: 900;
+      }
+
+      .wrong-answer {
+        color: red;
+        font-weight: 900;
+      }
+
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+
+      ul li {
+        margin-bottom: 15px;
+        background-color: #f0f4f8;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+      }
+
+      #result h2,
+      #result h3,
+      #result p {
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+        text-align: right;
+      }
+
+      #retry-button {
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزى</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()">🚀 دخول</button>
+    </div>
+
+    <div class="hidden" id="quiz">
+      <div id="timer">5:00</div>
+      <div id="question-info">السؤال 1 من 20</div>
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" onclick="nextQuestion(event)" type="button">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div class="hidden" id="result"></div>
+
+    <script>
+      const questions = [
+        {
+          question: "عند استخدام outlook يمكن ترتيب المهام باستخدام:",
+          options: ["التقويم", "البريد", "جهات الاتصال", "لا شئ مما ذكر"],
+          answer: "التقويم",
+        },
+        {
+          question: "ما الغرض من حقل 'BCC' في رسالة البريد الإلكتروني؟",
+          options: [
+            "الإشارة إلى عنوان البريد الإلكتروني للمرسل",
+            "إرسال نسخة مخفية من البريد الإلكتروني إلى المستلمين",
+            "إرفاق ملفات بالبريد الإلكتروني",
+            "توفير موضوع للبريد الإلكتروني",
+          ],
+          answer: "إرسال نسخة مخفية من البريد الإلكتروني إلى المستلمين",
+        },
+        {
+          question: "ما الغرض من 'النسخة الكربونية (CC)' في Outlook؟",
+          options: [
+            "المستلمون مرئيين لجميع المستلمين الآخرين في الرسالة",
+            "المستلمون غير مرئيين فقط لأحد المستلمين في الرسالة",
+            "المستلمون غير مرئيين لجميع المستلمين الآخرين في الرسالة",
+            "لا شيء مما ذكر",
+          ],
+          answer: "المستلمون مرئيين لجميع المستلمين الآخرين في الرسالة",
+        },
+        {
+          question: "ما معنى CC في البريد الإلكتروني Outlook؟",
+          options: ["Cut and Copy", "Copy Case", "Carpon Coby", "Carbon Copy"],
+          answer: "Carbon Copy",
+        },
+        {
+          question:
+            "في برنامج Outlook، إذا كنت ترسل بريدًا إلكترونيًا لشخص ما وتريد أن تضيف المديرين وان تضع أحد المديرين منهم بشكل مخفي، ما الحقل الذي يجب استخدامه؟",
+          options: ["To", "Cc", "Bcc", "Subject"],
+          answer: "Bcc",
+        },
+        {
+          question: "أي من التالي هو الصيغة الصحيحة لعنوان البريد الإلكتروني؟",
+          options: [
+            "name@website.info",
+            "name@website@info",
+            "www.nameofebsite.com",
+            "name.website.com",
+          ],
+          answer: "name@website.info",
+        },
+        {
+          question: "تُستخدم كلمة المرور:",
+          options: [
+            "لحماية الحاسوب من المستخدمين غير المصرح لهم",
+            "لتسهيل اتصال الحاسوب بالشبكة",
+            "لتسهيل الوصول لمعلومات الحاسوب",
+            "لمنح المستخدمين غير المصرح لهم حق صلاحية الدخول لحواسيب الشبكة",
+          ],
+          answer: "لحماية الحاسوب من المستخدمين غير المصرح لهم",
+        },
+        {
+          question:
+            "ما المصطلح الذي يُطلق على عملية إنشاء نسخة إضافية من المواد المخزنة على وسائط التخزين؟",
+          options: ["Save", "Back up", "Delete", "Upload"],
+          answer: "Back up",
+        },
+        {
+          question:
+            "أي موقع يتيح أكبر قدر من التحكم في المحتوى (حفظ – تعديل – حذف)؟",
+          options: ["فيسبوك", "تويتر", "جوجل درايف", "إنستغرام"],
+          answer: "جوجل درايف",
+        },
+        {
+          question: "اختصار '.org' يشير إلى ماذا؟",
+          options: [
+            "مواقع شركات خاصة",
+            "مواقع عسكرية",
+            "مواقع منظمات غير ربحية",
+            "مواقع شخصية",
+          ],
+          answer: "مواقع منظمات غير ربحية",
+        },
+        {
+          question: "اختصار '.gov' يشير إلى ماذا؟",
+          options: [
+            "مواقع ترفيهية",
+            "مواقع حكومية",
+            "مواقع صحفية",
+            "مواقع شخصية",
+          ],
+          answer: "مواقع حكومية",
+        },
+        {
+          question: "اختصار '.edu' يشير إلى ماذا؟",
+          options: [
+            "مواقع رياضية",
+            "مواقع ترفيهية",
+            "مواقع تجارية",
+            "مواقع تعليمية",
+          ],
+          answer: "مواقع تعليمية",
+        },
+        {
+          question: "تعرض جميع مواقع وصفحات الويب التي قمنا بزيارتها سابقًا:",
+          options: [
+            "السجل History",
+            "شريط المهام",
+            "شريط الحالة",
+            "قائمة المتصفح",
+          ],
+          answer: "السجل History",
+        },
+        {
+          question: "اختصار ISDN يعني إيه؟",
+          options: [
+            "Internet Service Data Network",
+            "Integrated Services Digital Network",
+            "Internal System Data Node",
+            "International Standard Data Network",
+          ],
+          answer: "Integrated Services Digital Network",
+        },
+        {
+          question: "اختصار POP يعني إيه؟",
+          options: [
+            "Point Of Purchase",
+            "Power On Point",
+            "Post Office Protocol",
+            "Program Operating Procedure",
+          ],
+          answer: "Post Office Protocol",
+        },
+        {
+          question:
+            "أي من الأزرار التالية يُستخدم لتحديث الصفحة في متصفح الإنترنت؟",
+          options: ["F5", "F2", "F10", "F4"],
+          answer: "F5",
+        },
+        {
+          question: "لشرح كيفية تجهيز الاتصال بالإنترنت للطلاب:",
+          options: [
+            "يشرح المعلم الطريقة عملياً ثم يطبقون ذلك",
+            "يقوم المعلم بطبع مذكرة مفصلة ويطلب منهم التطبيق في مقاهي الإنترنت",
+            "طريقة تجهيز الاتصال طويلة وصعبة لذا يكتفى بالكتاب",
+            "يقوم الطلاب بالعمل بأنفسهم دون شرح",
+          ],
+          answer: "يشرح المعلم الطريقة عملياً ثم يطبقون ذلك",
+        },
+        {
+          question:
+            "إذا أراد أحد استغلال الإنترنت للمشاريع الجماعية فإن جميع الخدمات تساعده ما عدا:",
+          options: [
+            "Mailing list",
+            "Newsgroup",
+            "Browsers المتصفحات",
+            "Chatting",
+          ],
+          answer: "Browsers المتصفحات",
+        },
+        {
+          question: "ماذا يعني الاختصار NSPS؟",
+          options: [
+            "نظام مزوّد خدمة الشبكة (Network Service Provider System)",
+            "نظام الأمن القومي",
+            "صياغة برمجية غير قياسية",
+            "نظام معالجة البرامج الجديد",
+          ],
+          answer: "نظام مزوّد خدمة الشبكة (Network Service Provider System)",
+        },
+        {
+          question:
+            "لإجراء مكالمة فيديو عالمية يجب أن يتوافر بشكل أساسي أولًا:",
+          options: [
+            "البريد الإلكتروني",
+            "الدردشة النصية",
+            "مؤتمر فيديو",
+            "شبكة إنترنت",
+          ],
+          answer: "شبكة إنترنت",
+        },
+      ];
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLeft;
+      let userAnswers = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function shuffleQuestions() {
+        shuffle(questions);
+        questions.forEach((q) => shuffle(q.options));
+      }
+
+      function checkPassword() {
+        const passwordInput = document.getElementById("password").value;
+        const durationInput =
+          parseInt(document.getElementById("duration").value) || 10;
+        timeLeft = durationInput * 60;
+
+        if (passwordInput === "1615") {
+          shuffleQuestions();
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("quiz").classList.remove("hidden");
+          document.getElementById("result").classList.add("hidden");
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+          startTimer();
+        } else {
+          alert("🚫 المحاولة غير صحيحة! تأكد من كتابة كلمة السر بشكل دقيق.");
+        }
+      }
+
+      function loadQuestion() {
+        const questionContainer = document.getElementById("question-container");
+        questionContainer.innerHTML = `
+                    <h2>${questions[currentQuestion].question}</h2>
+                    ${questions[currentQuestion].options
+                      .map(
+                        (option) => `
+                      <label>
+                        <input type="radio" name="option" value="${option}" />
+                        ${
+                          option === questions[currentQuestion].answer
+                            ? `<span class="correct">${option}</span>`
+                            : option
+                        }
+                      </label><br>
+                    `,
+                      )
+                      .join("")}
+                  `;
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختر إجابة.");
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }
+
+      function showResults(timeUp = false) {
+        document.getElementById("quiz").classList.add("hidden");
+        const resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        const percent = ((score / questions.length) * 100).toFixed(1);
+
+        let feedback = "";
+        if (percent == 100) {
+          feedback = "أنت بطل! برافو عليك 👏";
+        } else if (percent >= 80) {
+          feedback = "ممتاز! واضح إنك مذاكر كويس 💪";
+        } else if (percent >= 60) {
+          feedback = "كويس، بس محتاج تراجع شوية 🙂";
+        } else if (percent >= 40) {
+          feedback = "راجع الدروس تاني وحاول تركز أكتر 📚";
+        } else {
+          feedback = "ابدأ من الأول وراجع كويس، شد حيلك! 💡";
+        }
+
+        let warningMsg = "";
+        if (timeUp && currentQuestion < questions.length) {
+          warningMsg = `
+                      <p style="color: red;">⏰ انتهى الوقت قبل إكمال جميع الأسئلة.</p>
+                      <p>في المرة الجاية حاول تحل الأسئلة بشكل أسرع علشان تلحق تكمل 💡</p>
+                    `;
+        }
+
+        let review = "<h3>مراجعة الإجابات:</h3><ul>";
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const correct = q.answer;
+          const isCorrect = ua === correct;
+          review += `
+                      <li>
+                        <strong>السؤال ${i + 1}:</strong> ${q.question}<br>
+                        إجابتك: <span class="${
+                          isCorrect ? "correct-answer" : "wrong-answer"
+                        }">${ua}</span><br>
+                        الإجابة الصحيحة: <span class="correct-answer">${correct}</span><br>
+                        <strong>التفسير:</strong> ${q.explanation || "لا يوجد تفسير."}
+                      </li>
+                    `;
+        });
+        review += "</ul>";
+
+        resultDiv.innerHTML = `
+                    ${warningMsg}
+                    <h2>نتيجة الاختبار</h2>
+                    <p>${score} من ${questions.length} | النسبة: ${percent}%</p>
+                    <p>${feedback}</p>
+                    ${review}
+                    <button id="retry-button" onclick="location.reload()">إعادة المحاولة</button>
+                  `;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById("timer").textContent = `${minutes}:${
+            seconds < 10 ? "0" : ""
+          }${seconds}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("انتهى الوقت!");
+            showResults(true);
+          }
+        }, 1000);
+      }
+
+      document
+        .getElementById("quizForm")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            nextQuestion(event);
+          }
+        });
+    </script>
+  </body>
+</html>
